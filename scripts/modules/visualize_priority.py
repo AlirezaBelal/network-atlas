@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+from .charts import counts_bar, counts_pie, write_chart
 import pandas as pd
 
 
@@ -17,38 +17,15 @@ def visualize_priority(input_file: str | Path, output_dir: str | Path) -> str:
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
 
-    plt.figure(figsize=(8, 6))
-    dataframe["Priority"].value_counts().plot.pie(autopct="%1.1f%%", startangle=140)
-    plt.title("LinkedIn Connections Priority Distribution")
-    plt.ylabel("")
-    plt.tight_layout()
-    plt.savefig(destination / "priority_distribution_pie.png")
-    plt.close()
-
-    cross_table = pd.crosstab(dataframe["Category"], dataframe["Priority"])
-    axis = cross_table.plot.bar(figsize=(10, 6))
-    axis.set_title("Category vs Priority")
-    axis.set_xlabel("Category")
-    axis.set_ylabel("Connections")
-    plt.xticks(rotation=45, ha="right")
-    plt.tight_layout()
-    plt.savefig(destination / "category_vs_priority.png")
-    plt.close()
-
-    groups = [
-        group["Priority Score"].dropna().to_numpy()
-        for _, group in dataframe.groupby("Category", sort=True)
-    ]
-    labels = [name for name, _ in dataframe.groupby("Category", sort=True)]
-    plt.figure(figsize=(10, 6))
-    plt.boxplot(groups, tick_labels=labels)
-    plt.title("Priority Score Distribution by Category")
-    plt.xlabel("Category")
-    plt.ylabel("Priority Score")
-    plt.xticks(rotation=45, ha="right")
-    plt.tight_layout()
-    plt.savefig(destination / "priority_score_boxplot.png")
-    plt.close()
-
+    counts_pie(dataframe, "Priority", destination / "priority_distribution_pie.png",
+               "LinkedIn Connections Priority Distribution")
+    counts_bar(dataframe, "Category", destination / "category_vs_priority.png",
+               "Category vs Priority", group="Priority")
+    scores = dataframe[["Category", "Priority Score"]].dropna()
+    write_chart(destination / "priority_score_boxplot.png",
+                "Priority Score Distribution by Category", scores.to_dict("records"),
+                mark={"type": "boxplot", "extent": 1.5},
+                encoding={"x": {"field": "Category", "type": "nominal"},
+                          "y": {"field": "Priority Score", "type": "quantitative"}})
     print("Priority visualization completed")
     return str(destination)
