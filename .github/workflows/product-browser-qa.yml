@@ -40,10 +40,8 @@ jobs:
         env:
           QA_ENGINE: ${{ matrix.engine }}
           QA_OUTPUT: ${{ runner.temp }}/network-evidence/production
-          PAGES_REPOSITORY: ${{ github.repository }}
+          PRODUCT_URL: https://alirezabelal.ir/network-atlas/
         run: |
-          IFS=/ read -r owner repo <<< "$PAGES_REPOSITORY"
-          export PRODUCT_URL="https://${owner,,}.github.io/$repo/"
           node --input-type=module <<'JS'
           import {readFile} from 'node:fs/promises';
           const paths=['index.html','method.html','cli.html','about.html','app.js','workspace.js','copy.js','style.css','favicon.svg','network-hero.svg','Vazirmatn.woff2','OFL.txt'];
